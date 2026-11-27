@@ -93,7 +93,7 @@ BDEPEND="
 "
 
 PATCHES=(
-	"${FILESDIR}"/mangohud-0.8.3-fix-llvm.patch
+	"${FILESDIR}"/mangohud-0.8.5-fix-llvm.patch
 )
 
 python_check_deps() {
