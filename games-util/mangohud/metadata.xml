@@ -9,6 +9,8 @@
 		<remote-id type="github">flightlessmango/MangoHud</remote-id>
 	</upstream>
 	<use>
+		<!-- https://github.com/flightlessmango/MangoHud/commit/591e0259099218189cc3119bdddf56bd1a5d620f -->
+		<flag name="fex">Support showing FEX profiling statistics (only make sense for arm64)</flag>
 		<flag name="mangoapp">Install mangoapp, a transparent background application with a built in mangohud.</flag>
 		<flag name="plots">Install mangoplot plotting script which generates a 1D heatmap of a log files framerates.</flag>
 	</use>

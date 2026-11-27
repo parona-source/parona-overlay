@@ -52,7 +52,7 @@ SRC_URI+="
 LICENSE="MIT"
 SLOT="0"
 
-IUSE="dbus mangoapp plots wayland +X"
+IUSE="dbus fex mangoapp plots wayland +X"
 
 REQUIRED_USE="
 	|| ( wayland X )
@@ -129,6 +129,7 @@ src_configure() {
 	local emesonargs=(
 		$(meson_feature X with_x11)
 		$(meson_feature dbus with_dbus)
+		$(meson_use fex with_fex) # makes only sense for arm64
 		$(meson_native_use_bool mangoapp)
 		$(meson_native_use_feature plots mangoplot)
 		# tests not hooked up anymore
