@@ -29,7 +29,7 @@ KEYWORDS="~amd64"
 IUSE="boost test"
 
 RESTRICT="test"
-PROPERTIES="test_network"
+PROPERTIES="test? ( test_network )"
 
 #TODO: other ssl backends
 RDEPEND="
