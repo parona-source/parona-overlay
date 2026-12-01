@@ -30,7 +30,7 @@ KEYWORDS="~amd64"
 IUSE="rust test tools"
 
 RESTRICT="test !test? ( test )"
-PROPERTIES="test_network" # some tests like to test with amazon.com
+PROPERTIES="test? ( test_network )" # some tests like to test with amazon.com
 
 DEPEND="test? ( kernel_linux? ( sys-libs/libunwind ) )"
 BDEPEND="
