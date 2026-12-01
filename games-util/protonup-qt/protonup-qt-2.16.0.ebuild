@@ -22,7 +22,7 @@ SLOT="0"
 KEYWORDS="~amd64"
 
 RESTRICT="test"
-PROPERTIES="test_network"
+PROPERTIES="test? ( test_network )"
 
 RDEPEND="
 	>=dev-python/pyside-6.3.0:6[dbus,designer,gui,uitools(+),widgets,${PYTHON_USEDEP}]
