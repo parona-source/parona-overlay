@@ -60,8 +60,10 @@ REQUIRED_USE="
 	${PYTHON_REQUIRED_USE}
 "
 
+# libtracefs automagic
 COMMON_DEPEND="
 	dev-libs/libfmt:=[${MULTILIB_USEDEP}]
+	dev-libs/libtracefs
 	dev-libs/spdlog:=[${MULTILIB_USEDEP}]
 	media-libs/glfw[${MULTILIB_USEDEP}]
 	media-libs/libglvnd[${MULTILIB_USEDEP}]
