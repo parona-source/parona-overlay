@@ -29,7 +29,7 @@ fi
 LICENSE="MIT"
 SLOT="0"
 
-IUSE="dbus fex mangoapp plots wayland +X"
+IUSE="dbus fex mangoapp mangohud-next plots server wayland +X"
 
 REQUIRED_USE="
 	|| ( wayland X )
@@ -48,16 +48,29 @@ COMMON_DEPEND="
 	x11-libs/libdrm:=[${MULTILIB_USEDEP}]
 	x11-libs/libXi[${MULTILIB_USEDEP}]
 	x11-libs/libxkbcommon[${MULTILIB_USEDEP}]
+	mangohud-next? (
+		x11-libs/libxcb:=
+		server? (
+			dev-cpp/yaml-cpp:=
+			media-libs/mesa:=
+		)
+	)
 	X? ( x11-libs/libX11[${MULTILIB_USEDEP}] )
 	wayland? ( dev-libs/wayland[${MULTILIB_USEDEP}] )
 "
 DEPEND="
 	${COMMON_DEPEND}
 	dbus? ( sys-apps/dbus[${MULTILIB_USEDEP}] )
+	mangohud-next? (
+		dev-libs/wayland-protocols
+		dev-libs/wlr-protocols
+	)
 "
+# busctl used at runtime for mangohud-next
 RDEPEND="
 	${COMMON_DEPEND}
 	${PYTHON_DEPS}
+	mangohud-next? ( || ( sys-apps/systemd sys-auth/elogind ) )
 	plots? (
 		$(python_gen_cond_dep '
 			dev-python/matplotlib[${PYTHON_USEDEP}]
@@ -69,6 +82,7 @@ BDEPEND="
 	${PYTHON_DEPS}
 	app-arch/unzip
 	dev-util/glslang
+	mangohud-next? ( dev-util/wayland-scanner )
 	$(python_gen_cond_dep '
 		dev-python/mako[${PYTHON_USEDEP}]
 	')
@@ -108,6 +122,8 @@ src_configure() {
 		$(meson_use fex with_fex) # makes only sense for arm64
 		$(meson_native_use_bool mangoapp)
 		$(meson_native_use_feature plots mangoplot)
+		$(meson_use mangohud-next with_mangohud_next)
+		$(meson_use server with_server)
 		# tests not hooked up anymore
 		-Dtests=disabled
 		$(meson_feature wayland with_wayland)
