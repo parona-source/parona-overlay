@@ -67,6 +67,9 @@ COMMON_DEPEND="
 	dev-libs/spdlog:=[${MULTILIB_USEDEP}]
 	media-libs/glfw[${MULTILIB_USEDEP}]
 	media-libs/libglvnd[${MULTILIB_USEDEP}]
+	sys-libs/libcap[${MULTILIB_USEDEP}]
+	x11-libs/libdrm:=[${MULTILIB_USEDEP}]
+	x11-libs/libXi[${MULTILIB_USEDEP}]
 	x11-libs/libxkbcommon[${MULTILIB_USEDEP}]
 	X? ( x11-libs/libX11[${MULTILIB_USEDEP}] )
 	wayland? ( dev-libs/wayland[${MULTILIB_USEDEP}] )
