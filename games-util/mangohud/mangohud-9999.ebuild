@@ -4,7 +4,7 @@
 EAPI=8
 
 PYTHON_COMPAT=( python3_{12..14} )
-inherit meson-multilib python-single-r1 xdg
+inherit edob meson-multilib python-single-r1 xdg
 
 DESCRIPTION="Overlay for monitoring FPS, temperatures, CPU/GPU load and more"
 HOMEPAGE="https://github.com/flightlessmango/MangoHud"
@@ -16,8 +16,7 @@ if [[ "${PV}" == "9999" ]]; then
 else
 	MY_PV="${PV/_r/-r}"
 	SRC_URI="
-		https://github.com/flightlessmango/MangoHud/archive/refs/tags/v${MY_PV}.tar.gz
-			-> ${P}.tar.gz
+		https://github.com/flightlessmango/MangoHud/releases/download/v${MY_PV}/MangoHud-v${MY_PV}-Source.tar.xz
 	"
 	S="${WORKDIR}/MangoHud-${MY_PV}"
 
@@ -26,28 +25,6 @@ else
 		KEYWORDS="~amd64"
 	fi
 fi
-
-VULKAN_HEADER_VER="1.4.346"
-VULKAN_UTILITY_VER="1.4.346"
-IMGUI_VER="1.91.6"
-IMGUI_WRAP="${IMGUI_VER}-3"
-IMPLOT_VER="0.16"
-IMPLOT_WRAP="${IMPLOT_VER}-1"
-
-SRC_URI+="
-	https://github.com/KhronosGroup/Vulkan-Headers/archive/v${VULKAN_HEADER_VER}.tar.gz
-		-> vulkan-headers-${VULKAN_HEADER_VER}.tar.gz
-	https://github.com/KhronosGroup/Vulkan-Utility-Libraries/archive/v${VULKAN_UTILITY_VER}.tar.gz
-		-> vulkan-utility-libraries-${VULKAN_UTILITY_VER}.tar.gz
-	https://github.com/ocornut/imgui/archive/refs/tags/v${IMGUI_VER}.tar.gz
-		-> imgui-${IMGUI_VER}.tar.gz
-	https://wrapdb.mesonbuild.com/v2/imgui_${IMGUI_WRAP}/get_patch
-		-> imgui_${IMGUI_WRAP}_patch.zip
-	https://github.com/epezent/implot/archive/refs/tags/v${IMPLOT_VER}.tar.gz
-		-> implot-${IMPLOT_VER}.tar.gz
-	https://wrapdb.mesonbuild.com/v2/implot_${IMPLOT_WRAP}/get_patch
-		-> implot_${IMPLOT_WRAP}_patch.zip
-"
 
 LICENSE="MIT"
 SLOT="0"
@@ -108,23 +85,17 @@ python_check_deps() {
 src_unpack() {
 	if [[ "${PV}" == "9999" ]]; then
 		git-r3_src_unpack
+		pushd "${S}" >/dev/null || die
+		edob meson subprojects download \
+			imgui implot vulkan-headers vulkan-utility-libraries
+		popd >/dev/null || die
+	else
+		unpack ${P}.tar.gz
 	fi
-	default
 }
 
 src_prepare() {
 	default
-
-	mv "${WORKDIR}/Vulkan-Headers-${VULKAN_HEADER_VER}" \
-		"${S}/subprojects/Vulkan-Headers-${VULKAN_HEADER_VER}" || die
-	cp -r "${S}/subprojects/packagefiles/vulkan-headers/"* \
-		"${S}/subprojects/Vulkan-Headers-${VULKAN_HEADER_VER}" || die
-	mv "${WORKDIR}/Vulkan-Utility-Libraries-${VULKAN_UTILITY_VER}" \
-		"${S}/subprojects/Vulkan-Utility-Libraries-${VULKAN_UTILITY_VER}" || die
-	cp -r "${S}/subprojects/packagefiles/vulkan-utility-libraries/"* \
-		"${S}/subprojects/Vulkan-Utility-Libraries-${VULKAN_UTILITY_VER}" || die
-	mv "${WORKDIR}/imgui-${IMGUI_VER}" "${S}/subprojects/imgui-${IMGUI_VER}" || die
-	mv "${WORKDIR}/implot-${IMPLOT_VER}" "${S}/subprojects/implot-${IMPLOT_VER}" || die
 
 	# Install documents into versioned dir
 	sed -i "s/'doc', 'mangohud'/'doc', '${PF}'/" data/meson.build || die
