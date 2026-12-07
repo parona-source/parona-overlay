@@ -1,0 +1,51 @@
+#!/usr/bin/env bash
+
+PACKAGES=(
+	opentelemetry-exporter-http-transport
+	opentelemetry-proto
+	opentelemetry-exporter-otlp-common
+	opentelemetry-exporter-otlp-proto-common
+	opentelemetry-exporter-otlp-proto-http
+	opentelemetry-test-utils
+	opentelemetry-instrumentation
+	opentelemetry-util-http
+	opentelemetry-instrumentation-asgi
+	opentelemetry-instrumentation-fastapi
+)
+
+version_from="${1%/*}"
+internal_version_from="${1#*/}"
+echo "From ${version_from}"
+echo "From internal ${internal_version_from}"
+
+version_to="${2%/*}"
+internal_version_to="${2#*/}"
+echo "To ${version_to}"
+echo "To internal ${internal_version_to}"
+
+for package in ${PACKAGES[@]}; do
+	pushd dev-python/${package}
+	if [[ -e ${package}-${version_to}.ebuild || -e ${package}-${internal_version_to}.ebuild ]]; then
+		echo "${package} already handled"
+		popd
+		continue
+	fi
+	if [[ -e ${package}-${version_from}.ebuild ]]; then
+		ebuild_from="${package}-${version_from}.ebuild"
+		ebuild_to="${package}-${version_to}.ebuild"
+	elif [[ -e ${package}-${internal_version_from}.ebuild ]]; then
+		ebuild_from="${package}-${internal_version_from}.ebuild"
+		ebuild_to="${package}-${internal_version_to}.ebuild"
+	else
+		echo "Failed to handle ${package}, no previous version"
+		exit 1
+	fi
+	cp ${ebuild_from} ${ebuild_to}
+	sed -e "s/^OTIO_VER=\".*\"/OTIO_VER=\"${version_to}\"/" -i ${ebuild_to}
+	sed -e "s/^OTIO_INTERNAL_VER=\".*\"/OTIO_INTERNAL_VER=\"${internal_version_to}\"/" -i ${ebuild_to}
+	pkgdev manifest
+	pkgdiff-mg ${ebuild_from} ${ebuild_to}
+	git add *
+	pkgdev commit
+	popd
+done
