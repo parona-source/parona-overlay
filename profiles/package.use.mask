@@ -1,9 +1,4 @@
-# Copyright 1999-2024 Gentoo Authors
+# Copyright 1999-2025 Gentoo Authors
 # Distributed under the terms of the GNU General Public License v2
 
 # New entries go on top.
-
-# Alfred Wingate <parona@protonmail.com> (2023-10-25)
-# pgo is broken and gets stuck.
-=www-client/icecat-140* pgo
-
