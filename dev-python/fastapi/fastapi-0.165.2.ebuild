@@ -130,6 +130,10 @@ EPYTEST_DESELECT=(
 	"tests/test_dependency_contextmanager.py::test_async_raise_other"
 	"tests/test_dependency_contextmanager.py::test_sync_raise_other"
 	"tests/test_tutorial/test_settings/test_app01.py::test_settings_validation_error"
+	# FIXME: TypeError: test_validation_data_without_tracing.<locals>.Validation.shutdown()
+	# got an unexpected keyword argument 'timeout_millis'
+	"tests/test_telemetry/test_websockets.py::test_validation_data"
+	"tests/test_telemetry/test_data.py::test_validation_data_without_tracing"
 )
 
 python_prepare_all() {
