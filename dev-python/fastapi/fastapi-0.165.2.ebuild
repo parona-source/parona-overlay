@@ -55,7 +55,6 @@ BDEPEND="
 		>=dev-python/opentelemetry-sdk-1.44.0[${PYTHON_USEDEP}]
 		dev-python/opentelemetry-instrumentation[${PYTHON_USEDEP}]
 		dev-python/opentelemetry-instrumentation-fastapi[${PYTHON_USEDEP}]
-		>=dev-python/orjson-3.9.3[${PYTHON_USEDEP}]
 		>=dev-python/pwdlib-0.2.1[${PYTHON_USEDEP}]
 		>=dev-python/pydantic-extra-types-2.0.0[${PYTHON_USEDEP}]
 		>=dev-python/pydantic-settings-2.0.0[${PYTHON_USEDEP}]
@@ -160,6 +159,5 @@ pkg_postinst() {
 	optfeature "settings management" dev-python/pydantic-settings
 	optfeature "extra Pydantic data types" dev-python/pydantic-extra-types
 	optfeature_header "Alternative JSON responses"
-	optfeature "ORJSONResponse" dev-python/orjson
 	optfeature "UJSONResponse" dev-python/ujson
 }
