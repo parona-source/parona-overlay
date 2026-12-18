@@ -4,7 +4,7 @@
 EAPI=8
 
 PYTHON_COMPAT=( python3_{12..14} )
-inherit edob meson-multilib python-single-r1 xdg
+inherit edob meson-multilib python-single-r1 toolchain-funcs xdg
 
 DESCRIPTION="Overlay for monitoring FPS, temperatures, CPU/GPU load and more"
 HOMEPAGE="https://github.com/flightlessmango/MangoHud"
@@ -12,12 +12,9 @@ HOMEPAGE="https://github.com/flightlessmango/MangoHud"
 if [[ "${PV}" == "9999" ]]; then
 	inherit git-r3
 	EGIT_REPO_URI="https://github.com/flightlessmango/MangoHud"
-
 else
 	MY_PV="${PV/_r/-r}"
-	SRC_URI="
-		https://github.com/flightlessmango/MangoHud/releases/download/v${MY_PV}/MangoHud-v${MY_PV}-Source.tar.xz
-	"
+	SRC_URI="https://github.com/flightlessmango/MangoHud/releases/download/v${MY_PV}/MangoHud-v${MY_PV}-Source.tar.xz"
 	S="${WORKDIR}/MangoHud-${MY_PV}"
 
 	# dont keyword release candidates
@@ -68,9 +65,9 @@ DEPEND="
 "
 # busctl used at runtime for mangohud-next
 RDEPEND="
+	mangohud-next? ( || ( sys-apps/systemd sys-auth/elogind ) )
 	${COMMON_DEPEND}
 	${PYTHON_DEPS}
-	mangohud-next? ( || ( sys-apps/systemd sys-auth/elogind ) )
 	plots? (
 		$(python_gen_cond_dep '
 			dev-python/matplotlib[${PYTHON_USEDEP}]
@@ -82,7 +79,10 @@ BDEPEND="
 	${PYTHON_DEPS}
 	app-arch/unzip
 	dev-util/glslang
-	mangohud-next? ( dev-util/wayland-scanner )
+	mangohud-next? (
+		dev-util/gperf
+		dev-util/wayland-scanner
+	)
 	$(python_gen_cond_dep '
 		dev-python/mako[${PYTHON_USEDEP}]
 	')
@@ -101,7 +101,7 @@ src_unpack() {
 		git-r3_src_unpack
 		pushd "${S}" >/dev/null || die
 		edob meson subprojects download \
-			imgui implot vulkan-headers vulkan-utility-libraries
+			imgui implot vulkan-headers vulkan-utility-libraries $(usev mangohud-next 'basu vk-bootstrap vkroots')
 		popd >/dev/null || die
 	else
 		unpack ${P}.tar.gz
@@ -116,6 +116,9 @@ src_prepare() {
 }
 
 src_configure() {
+	# ODR violations
+	filter-lto
+
 	local emesonargs=(
 		$(meson_feature X with_x11)
 		$(meson_feature dbus with_dbus)
@@ -123,7 +126,7 @@ src_configure() {
 		$(meson_native_use_bool mangoapp)
 		$(meson_native_use_feature plots mangoplot)
 		$(meson_use mangohud-next with_mangohud_next)
-		$(meson_use server with_server)
+		$(meson_native_use_bool server with_server)
 		# tests not hooked up anymore
 		-Dtests=disabled
 		$(meson_feature wayland with_wayland)
