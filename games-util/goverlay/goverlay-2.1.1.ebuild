@@ -4,7 +4,7 @@
 EAPI=8
 
 LAZARUS_WIDGET=qt6
-inherit lazarus optfeature xdg
+inherit lazarus optfeature virtualx xdg
 
 MY_PV="${PV/_p/-}"
 MY_PV="${MY_PV/_rc/-RC}"
@@ -74,7 +74,7 @@ src_test() {
 
 	#local -x QT_QPA_PLATFORM=offscreen
 	#emake LAZBUILDOPTS="${LAZARUSARGS}" test
-	emake LAZBUILDOPTS="${LAZARUSARGS}" test-logic
+	virtx emake LAZBUILDOPTS="${LAZARUSARGS}" test-logic
 
 	popd >/dev/null || die
 
