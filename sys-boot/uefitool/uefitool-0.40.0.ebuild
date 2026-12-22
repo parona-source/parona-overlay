@@ -5,14 +5,15 @@ EAPI=8
 
 inherit cmake xdg
 
-MY_PV="A$(ver_cut 1)"
+MY_PN="UEFITool"
+MY_P="${MY_PN}-${PV}"
 
 DESCRIPTION="UEFI firmware image viewer and editor"
 HOMEPAGE="https://github.com/LongSoft/UEFITool"
 SRC_URI="
-	https://github.com/LongSoft/UEFITool/archive/refs/tags/${MY_PV}.tar.gz -> ${P}.tar.gz
+	https://github.com/LongSoft/UEFITool/archive/refs/tags/${PV}.tar.gz -> ${MY_P}.tar.gz
 "
-S="${WORKDIR}/UEFITool-${MY_PV}"
+S="${WORKDIR}/${MY_P}"
 
 LICENSE="BSD-2"
 SLOT="0"
